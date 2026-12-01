@@ -58,7 +58,7 @@
       'card.noLink':'書籍ページ未確認','card.coverAlt':'『{title}』表紙',
       'tr.text':'日本への留学、ゲーム企画、取材記者の仕事を経て、日本文学やミステリー小説を韓国語に翻訳しています。',
       'tr.link':'YES24 翻訳者ページ（韓国語） ↗',
-      'contact.title':'次の一冊の物語を<br>ご一緒しませんか。','contact.text':'翻訳・監修・出版に関するお問い合わせ',
+      'contact.title':'次の一冊の物語を、<br>ともに紡ぎませんか。','contact.text':'翻訳・監修・出版に関するお問い合わせ',
       'footer.name':'イ・ヨンスン · JAPANESE LITERARY TRANSLATION','footer.top':'ページの先頭へ ↑'
     }
   };
