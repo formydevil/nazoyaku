@@ -39,7 +39,7 @@ jobs:
 
       - name: 확실한 책은 main에 바로 커밋
         run: |
-          git add books.js covers tools/known_isbns.txt tools/ignore_isbns.txt BOOK_SYNC_REPORT.md 2>/dev/null || true
+          for f in books.js covers tools/known_isbns.txt tools/ignore_isbns.txt BOOK_SYNC_REPORT.md; do [ -e "$f" ] && git add "$f"; done; true
           if git diff --cached --quiet; then
             echo "바로 반영할 변경 없음"
           else
