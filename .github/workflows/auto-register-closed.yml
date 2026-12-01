@@ -1,0 +1,40 @@
+name: 자동 등록 PR 정리
+
+# 자동으로 만든 '확인 필요' PR이 닫히면:
+#  - 병합 없이 닫힘(거절) → 그 책을 tools/ignore_isbns.txt에 기록해 다시 제안하지 않음
+#  - 병합/거절 모두 → 작업용 브랜치 삭제
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: startsWith(github.head_ref, 'auto/book-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 거절된 책 기록
+        if: github.event.pull_request.merged == false
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          isbn="${HEAD_REF#auto/book-}"
+          git config user.name "nazoyaku-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python tools/auto_register.py ignore "$isbn"
+          git add tools/ignore_isbns.txt
+          git commit -m "자동 등록 제안 거절 기록: $isbn"
+          git push origin HEAD:main
+      - name: 작업 브랜치 삭제
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: git push origin --delete "$HEAD_REF" || true
