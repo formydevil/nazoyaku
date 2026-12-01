@@ -12,13 +12,16 @@ const isUpcoming=b=>b.publication_status==='upcoming'||b.status==='미출간';
 const upcomingOrder=['작은 이방인','멋진 압박','살육의 광시곡'];
 const upcomingRank=b=>{const n=upcomingOrder.indexOf(b.title);return n<0?99:n};
 const summary=document.querySelector('#archiveSummary');
-if(summary){const upcoming=books.filter(isUpcoming).length;summary.textContent=`총 ${books.length}권 · 출간 ${books.length-upcoming}권 · 출간 예정 ${upcoming}권 · 출간 예정 우선 / 출간연도 최신순`;}
+const t=(k,v)=>window.I18N?I18N.t(k,v):k;
+const authorName=a=>window.I18N?I18N.author(a):a;
+function updateSummary(){if(summary){const upcoming=books.filter(isUpcoming).length;summary.textContent=t('books.summary',{total:books.length,out:books.length-upcoming,up:upcoming});}}
+updateSummary();
 
 const validText=(x)=>String(x??'').toLocaleLowerCase('ko');
 function filteredBooks(){
   const q=validText(search.value.trim());
   const list=books.filter(b=>{
-    const found=[b.title,b.original_title,b.author,b.publisher,b.year,b.isbn].map(validText).join(' ').includes(q);
+    const found=[b.title,b.original_title,b.author,authorName(b.author),b.publisher,b.year,b.isbn].map(validText).join(' ').includes(q);
     const ok=filter.value==='all' || (filter.value==='verified'&&b.verified) ||
       (filter.value==='covers'&&!!b.cover) || (filter.value==='pending'&&!b.verified);
     return found&&ok;
@@ -29,25 +32,25 @@ function filteredBooks(){
 }
 function render(){
   const results=filteredBooks(); grid.replaceChildren();
-  resultCount.textContent=`${results.length}개 항목 · ${Math.min(limit,results.length)}개 표시`;
+  resultCount.textContent=t('books.count',{n:results.length,shown:Math.min(limit,results.length)});
   for(const b of results.slice(0,limit)){
     const card=document.createElement('article'); card.className='book-card';
     const cover=document.createElement('div');cover.className='book-cover';
     const placeholder=document.createElement('div');placeholder.className='cover-placeholder';placeholder.textContent=b.title;
     cover.append(placeholder);
     if(b.cover){
-      const img=document.createElement('img');img.src=b.cover;img.alt=`${b.title} 서점 제공 표지`;
+      const img=document.createElement('img');img.src=b.cover;img.alt=t('card.coverAlt',{title:b.title});
       img.loading='eager';img.referrerPolicy='no-referrer';
       img.addEventListener('load',()=>{if(img.naturalWidth>40){cover.classList.add('has-image');}});
       img.addEventListener('error',()=>{cover.classList.remove('has-image');img.remove();});
       cover.append(img);
     }
     const info=document.createElement('div'); info.className='book-info';
-    const h=document.createElement('h3');h.textContent=b.title+(isUpcoming(b)?' (출간 예정)':'');
-    const p=document.createElement('p');p.textContent=[b.author||'저자 확인 필요',b.publisher||'출판사 확인 필요',isUpcoming(b)?'출간 예정':(b.year||'출간연도 확인 필요')].join(' · ');
+    const h=document.createElement('h3');h.textContent=b.title+(isUpcoming(b)?t('card.upcomingTag'):'');
+    const p=document.createElement('p');p.textContent=[authorName(b.author)||t('card.noAuthor'),b.publisher||t('card.noPublisher'),isUpcoming(b)?t('card.upcoming'):(b.year||t('card.noYear'))].join(' · ');
     info.append(h,p);
     
-    if(b.url){const a=document.createElement('a');a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='출처 · 도서 정보 ↗';info.append(a)}else if(!isUpcoming(b)){const note=document.createElement('p');note.className='missing-link';note.textContent='도서 상세 페이지 확인 필요';info.append(note)}
+    if(b.url){const a=document.createElement('a');a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=t('card.link');info.append(a)}else if(!isUpcoming(b)){const note=document.createElement('p');note.className='missing-link';note.textContent=t('card.noLink');info.append(note)}
     card.append(cover,info); grid.append(card);
   }
   empty.hidden=results.length>0; more.hidden=results.length<=limit; more.disabled=results.length<=limit;
@@ -76,13 +79,15 @@ const mark=document.querySelector('#slideMark');
 const toggle=document.querySelector('#toggle');
 function show(){
   const s=slides[slide]; const b=books.find(x=>x.title===s.title);
-  art.style.background=s.bg;caption.textContent=b ? [b.title,b.author].filter(Boolean).join(" · ") : s.title;
+  art.style.background=s.bg;caption.textContent=b ? [b.title,authorName(b.author)].filter(Boolean).join(" · ") : s.title;
   mark.hidden=true;
-  slideCover.style.display='block'; slideCover.src=(b && b.cover) || ''; slideCover.alt=s.title+' 표지';
+  slideCover.style.display='block'; slideCover.src=(b && b.cover) || ''; slideCover.alt=t('slide.coverAlt',{title:s.title});
   slideCover.onerror=()=>{slideCover.style.display='none';mark.hidden=false};
   count.textContent=String(slide+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
 }
 document.querySelector('#prev').addEventListener('click',()=>{slide=(slide+slides.length-1)%slides.length;show()});
 document.querySelector('#next').addEventListener('click',()=>{slide=(slide+1)%slides.length;show()});
-toggle.addEventListener('click',()=>{playing=!playing;toggle.textContent=playing?'자동 넘김 정지':'자동 넘김 시작'});
-setInterval(()=>{if(playing&&!document.hidden){slide=(slide+1)%slides.length;show()}},5000);show();
+const toggleText=()=>{toggle.textContent=playing?t('slide.stop'):t('slide.start')};
+toggle.addEventListener('click',()=>{playing=!playing;toggleText()});
+document.addEventListener('langchange',()=>{updateSummary();render();show();toggleText()});
+setInterval(()=>{if(playing&&!document.hidden){slide=(slide+1)%slides.length;show()}},5000);show();toggleText();
