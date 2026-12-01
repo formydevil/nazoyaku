@@ -23,7 +23,7 @@ const validText=(x)=>String(x??'').toLocaleLowerCase('ko');
 function filteredBooks(){
   const q=validText(search.value.trim());
   const list=books.filter(b=>{
-    const found=[b.title,b.original_title,titleOf(b),b.author,authorName(b.author),b.publisher,publisherName(b.publisher),b.year,b.isbn].map(validText).join(' ').includes(q);
+    const found=[b.title,b.original_title,titleOf(b).replace(/\n/g,''),b.author,authorName(b.author),b.publisher,publisherName(b.publisher),b.year,b.isbn].map(validText).join(' ').includes(q);
     const ok=filter.value==='all' || (filter.value==='verified'&&b.verified) ||
       (filter.value==='covers'&&!!b.cover) || (filter.value==='pending'&&!b.verified);
     return found&&ok;

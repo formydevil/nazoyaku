@@ -157,3 +157,9 @@ html[lang="ja"] body{font-family:Arial,'Hiragino Sans','Hiragino Kaku Gothic Pro
 html[lang="ja"] .hero-layout .hero h1,html[lang="ja"] .about h2,html[lang="ja"] .books h2,html[lang="ja"] .translator h2,html[lang="ja"] .contact h2{letter-spacing:-.03em}
 @media(max-width:760px){.lang-switch{padding-left:10px;margin-left:2px;gap:5px}.lang-switch button,.lang-switch button svg{width:21px;height:14px}}
 @media(max-width:480px){.lang-switch{padding-left:8px;margin-left:0}}
+
+/* 일본어: 띄어쓰기가 없으므로 keep-all 대신 일본어 줄바꿈 규칙 사용 (제목 겹침 방지) */
+html[lang="ja"] .book-info h3,html[lang="ja"] .hero-layout .hero h1,html[lang="ja"] .book-cover{word-break:normal;line-break:strict;overflow-wrap:anywhere}
+.book-card,.book-info{min-width:0}
+/* 원서명에 지정한 줄바꿈(\n) 표시 */
+html[lang="ja"] .book-info h3{white-space:pre-line}
