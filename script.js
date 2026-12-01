@@ -14,6 +14,8 @@ const upcomingRank=b=>{const n=upcomingOrder.indexOf(b.title);return n<0?99:n};
 const summary=document.querySelector('#archiveSummary');
 const t=(k,v)=>window.I18N?I18N.t(k,v):k;
 const authorName=a=>window.I18N?I18N.author(a):a;
+const titleOf=b=>window.I18N?I18N.title(b):b.title;
+const publisherName=p=>window.I18N?I18N.publisher(p):p;
 function updateSummary(){if(summary){const upcoming=books.filter(isUpcoming).length;summary.textContent=t('books.summary',{total:books.length,out:books.length-upcoming,up:upcoming});}}
 updateSummary();
 
@@ -21,7 +23,7 @@ const validText=(x)=>String(x??'').toLocaleLowerCase('ko');
 function filteredBooks(){
   const q=validText(search.value.trim());
   const list=books.filter(b=>{
-    const found=[b.title,b.original_title,b.author,authorName(b.author),b.publisher,b.year,b.isbn].map(validText).join(' ').includes(q);
+    const found=[b.title,b.original_title,titleOf(b),b.author,authorName(b.author),b.publisher,publisherName(b.publisher),b.year,b.isbn].map(validText).join(' ').includes(q);
     const ok=filter.value==='all' || (filter.value==='verified'&&b.verified) ||
       (filter.value==='covers'&&!!b.cover) || (filter.value==='pending'&&!b.verified);
     return found&&ok;
@@ -36,18 +38,18 @@ function render(){
   for(const b of results.slice(0,limit)){
     const card=document.createElement('article'); card.className='book-card';
     const cover=document.createElement('div');cover.className='book-cover';
-    const placeholder=document.createElement('div');placeholder.className='cover-placeholder';placeholder.textContent=b.title;
+    const placeholder=document.createElement('div');placeholder.className='cover-placeholder';placeholder.textContent=titleOf(b);
     cover.append(placeholder);
     if(b.cover){
-      const img=document.createElement('img');img.src=b.cover;img.alt=t('card.coverAlt',{title:b.title});
+      const img=document.createElement('img');img.src=b.cover;img.alt=t('card.coverAlt',{title:titleOf(b)});
       img.loading='eager';img.referrerPolicy='no-referrer';
       img.addEventListener('load',()=>{if(img.naturalWidth>40){cover.classList.add('has-image');}});
       img.addEventListener('error',()=>{cover.classList.remove('has-image');img.remove();});
       cover.append(img);
     }
     const info=document.createElement('div'); info.className='book-info';
-    const h=document.createElement('h3');h.textContent=b.title+(isUpcoming(b)?t('card.upcomingTag'):'');
-    const p=document.createElement('p');p.textContent=[authorName(b.author)||t('card.noAuthor'),b.publisher||t('card.noPublisher'),isUpcoming(b)?t('card.upcoming'):(b.year||t('card.noYear'))].join(' · ');
+    const h=document.createElement('h3');h.textContent=titleOf(b)+(isUpcoming(b)?t('card.upcomingTag'):'');
+    const p=document.createElement('p');p.textContent=[authorName(b.author)||t('card.noAuthor'),publisherName(b.publisher)||t('card.noPublisher'),isUpcoming(b)?t('card.upcoming'):(b.year||t('card.noYear'))].join(' · ');
     info.append(h,p);
     
     if(b.url){const a=document.createElement('a');a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=t('card.link');info.append(a)}else if(!isUpcoming(b)){const note=document.createElement('p');note.className='missing-link';note.textContent=t('card.noLink');info.append(note)}
@@ -79,9 +81,9 @@ const mark=document.querySelector('#slideMark');
 const toggle=document.querySelector('#toggle');
 function show(){
   const s=slides[slide]; const b=books.find(x=>x.title===s.title);
-  art.style.background=s.bg;caption.textContent=b ? [b.title,authorName(b.author)].filter(Boolean).join(" · ") : s.title;
+  art.style.background=s.bg;caption.textContent=b ? [titleOf(b),authorName(b.author)].filter(Boolean).join(" · ") : s.title;
   mark.hidden=true;
-  slideCover.style.display='block'; slideCover.src=(b && b.cover) || ''; slideCover.alt=t('slide.coverAlt',{title:s.title});
+  slideCover.style.display='block'; slideCover.src=(b && b.cover) || ''; slideCover.alt=t('slide.coverAlt',{title:b?titleOf(b):s.title});
   slideCover.onerror=()=>{slideCover.style.display='none';mark.hidden=false};
   count.textContent=String(slide+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
 }

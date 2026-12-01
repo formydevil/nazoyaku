@@ -147,13 +147,13 @@ footer{max-width:1320px;margin:0 auto;padding:22px 32px;font-size:10px}
 /* 언어 전환 (한국어 / 日本語) */
 .site-header nav{align-items:center}
 .lang-switch{display:flex;gap:6px;margin-left:6px;padding-left:16px;border-left:1px solid var(--line)}
-.lang-switch button{width:24px;height:16px;padding:0;border:1px solid var(--line);background:#fff;line-height:0;opacity:.45;transition:opacity .2s,box-shadow .2s}
-.lang-switch button svg{width:100%;height:100%;display:block}
+.lang-switch button{-webkit-appearance:none;appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:content-box;width:24px;height:16px;min-width:0;padding:0;margin:0;border:1px solid var(--line);border-radius:0;background:#fff;line-height:0;opacity:.45;transition:opacity .2s,box-shadow .2s}
+.lang-switch button svg{width:24px;height:16px;max-width:none;display:block;flex:none}
 .lang-switch button:hover,.lang-switch button:focus-visible{opacity:.85}
 .lang-switch button.active{opacity:1;box-shadow:0 0 0 1px var(--ink)}
 .brand b{font-weight:inherit}
 .ja-note{font-size:12px;margin:-14px 0 10px}
 html[lang="ja"] body{font-family:Arial,'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 html[lang="ja"] .hero-layout .hero h1,html[lang="ja"] .about h2,html[lang="ja"] .books h2,html[lang="ja"] .translator h2,html[lang="ja"] .contact h2{letter-spacing:-.03em}
-@media(max-width:760px){.lang-switch{padding-left:10px;margin-left:2px;gap:5px}.lang-switch button{width:21px;height:14px}}
+@media(max-width:760px){.lang-switch{padding-left:10px;margin-left:2px;gap:5px}.lang-switch button,.lang-switch button svg{width:21px;height:14px}}
 @media(max-width:480px){.lang-switch{padding-left:8px;margin-left:0}}
