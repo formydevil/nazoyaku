@@ -47,6 +47,18 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: 60일 자동 정지 방지 (한 달에 한 번 기록)
+        run: |
+          month=$(TZ=Asia/Seoul date +%Y-%m)
+          if [ "$(cat tools/last_check.txt 2>/dev/null)" != "$month" ]; then
+            echo "$month" > tools/last_check.txt
+            git add tools/last_check.txt
+            git commit -m "자동 등록 정상 작동 확인 ($month)"
+            git push origin HEAD:main
+          else
+            echo "이번 달 기록 이미 있음"
+          fi
+
       - name: 애매한 책은 한 권씩 PR 생성/갱신
         run: |
           count=$(python -c "import json;print(len(json.load(open('auto_candidates.json'))))")
