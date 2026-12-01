@@ -1,0 +1,8 @@
+auto_candidates.json
+auto_summary.md
+__pycache__/
+# API 키·백업·테스트 파일은 공개 저장소에 올리지 않음
+*_API_KEY.txt
+books_backup_*.js
+yes24_test*
+YES24_TEST.bat
