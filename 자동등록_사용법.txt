@@ -1,0 +1,27 @@
+새 번역서 자동 등록 (2026-12 추가)
+
+[어떻게 동작하나]
+- 매일 오전 9시쯤 GitHub가 예스24에서 '○○ 저/이연승 역'으로 표기된 책을 검색합니다.
+- 홈페이지에 없는 새 책이 있으면:
+  · 확실한 책(단독 번역 + 기존 거래 출판사 + 소설 분야 + 최근 1년 이내 출간/출간 예정) → 바로 홈페이지에 추가
+  · 애매한 책(공동 번역, 처음 보는 출판사, 소설 외 분야, 오래된 출간일, 세트 등) → 확인 요청(PR) 생성, GitHub 알림 메일 발송
+- 출간 예정 책은 '출간 예정'으로 올라가고, 출간일이 지나면 자동으로 해제됩니다.
+- 표지는 예스24 표지를 covers/isbn-번호.jpg로 저장하고, 링크는 예스24 상품 페이지로 겁니다.
+
+[확인 요청(PR)이 왔을 때]
+- 맞는 책: Merge pull request → Confirm merge
+- 아닌 책: Close pull request (다시 제안하지 않음. tools/ignore_isbns.txt에 기록)
+
+[첫 실행]
+- 첫 실행 때는 아무것도 추가하지 않고, 현재 예스24 책 목록을 기준으로 저장합니다(tools/known_isbns.txt).
+- 홈페이지 목록과 맞지 않는 책은 BOOK_SYNC_REPORT.md에 정리됩니다. 빠진 책이 있으면 기존 방식으로 직접 등록하세요.
+
+[수동 실행]
+- GitHub 저장소 > Actions > '새 번역서 자동 등록' > Run workflow
+
+[필요한 설정]
+- Secrets: YES24_API_KEY (필수, YES24_API_KEY.txt 안의 값)
+- Settings > Actions > General > Workflow permissions: Read and write + PR 생성 허용
+
+주의: PC의 ADD_OR_UPDATE_BOOK.bat로 직접 고친 경우에는 GitHub에 올리기 전에
+GitHub의 최신 books.js를 먼저 받아 오세요. 자동 등록된 책을 덮어쓸 수 있습니다.

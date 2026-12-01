@@ -1,6 +1,27 @@
 // 국내 서점 서지 데이터. 이미지 표지는 서점 외부 URL이며 ZIP에 이미지 바이너리는 포함되어 있지 않습니다.
 const books = [
   {
+    "title": "남이 만든 그릇에 내 인생을 담지 마라",
+    "author": "파(pha)",
+    "publisher": "새벽세시",
+    "year": 2024,
+    "cover": "https://image.yes24.com/goods/129155098/XL",
+    "url": "https://www.yes24.com/product/goods/129155098",
+    "isbn": "9791191731675",
+    "verified": true,
+    "id": 94,
+    "original_title": "남이 만든 그릇에 내 인생을 담지 마라",
+    "official_title": "남이 만든 그릇에 내 인생을 담지 마라",
+    "cover_status": "외부 URL 연결 (예스24)",
+    "status": "서지 확인",
+    "source": "예스24 API (사용자 확인 2026-12-01)",
+    "note": "부제: 삶의 주도권을 잡고 나답게 사는 비결",
+    "metadata_status": "예스24 서지 · 사용자 확인",
+    "link_status": "개별 상품/도서 페이지 주소 등록",
+    "pub_date": "2024-08-05",
+    "publication_month": 8
+  },
+  {
     "title": "7인의 증인",
     "author": "니시무라 교타로",
     "publisher": "블루홀6",
