@@ -1,6 +1,28 @@
 // 국내 서점 서지 데이터. 이미지 표지는 서점 외부 URL이며 ZIP에 이미지 바이너리는 포함되어 있지 않습니다.
 const books = [
   {
+    "title": "살육의 광시곡",
+    "author": "나카야마 시치리",
+    "publisher": "블루홀6",
+    "year": 2026,
+    "cover": "covers/isbn-9791193149898.jpg",
+    "url": "https://www.yes24.com/product/goods/205953681",
+    "isbn": "9791193149898",
+    "verified": true,
+    "id": 95,
+    "original_title": "살육의 광시곡",
+    "official_title": "살육의 광시곡",
+    "cover_status": "예스24 표지 자동 다운로드",
+    "status": "서지 확인",
+    "source": "예스24 API 자동 등록 (2026-12-16, 확실)",
+    "note": "",
+    "metadata_status": "자동 등록 — 예스24 서지",
+    "link_status": "개별 상품/도서 페이지 주소 등록 (자동)",
+    "pub_date": "2026-12-22",
+    "publication_month": 12,
+    "publication_status": "upcoming"
+  },
+  {
     "title": "남이 만든 그릇에 내 인생을 담지 마라",
     "author": "파(pha)",
     "publisher": "새벽세시",
