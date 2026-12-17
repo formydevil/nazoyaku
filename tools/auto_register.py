@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -155,7 +156,7 @@ def from_yes24(it):
         'cover_url': re.sub(r'/L$', '/XL', it.get('cover', '') or ''),
         'status': it.get('itemStatus', ''),
         'category': it.get('goodsSortNm', ''),
-        'title_ja': clean_title_ja(it.get('originalTitle')),
+        'title_ja_raw': it.get('originalTitle') or '',   # 정리·복원은 실제 등록할 책에만 (make_entry)
         'source': '예스24',
     }
 
@@ -215,6 +216,7 @@ def ndl_fix(pattern):
     key = max(parts, key=len).strip()
     rx = re.compile('^' + ''.join('.' if ch in '?\ufffd' else re.escape(ch) for ch in pattern) + '$')
     try:
+        time.sleep(1)   # 국립국회도서관 서버 부담 방지
         q = urllib.parse.urlencode({'title': key, 'cnt': 50, 'mediatype': 'books'})
         req = urllib.request.Request('https://ndlsearch.ndl.go.jp/api/opensearch?' + q, headers=UA)
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -324,8 +326,9 @@ def make_entry(c, books, auto_level):
         'link_status': '개별 상품/도서 페이지 주소 등록 (자동)',
         'pub_date': c['pub_date'],
     }
-    if c.get('title_ja'):
-        entry['title_ja'] = c['title_ja']
+    title_ja = c.get('title_ja') or clean_title_ja(c.get('title_ja_raw'))
+    if title_ja:
+        entry['title_ja'] = title_ja
     if d:
         entry['publication_month'] = d.month
     if upcoming:
