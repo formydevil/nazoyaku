@@ -20,7 +20,8 @@ const books = [
     "link_status": "개별 상품/도서 페이지 주소 등록 (자동)",
     "pub_date": "2026-12-22",
     "publication_month": 12,
-    "publication_status": "upcoming"
+    "publication_status": "upcoming",
+    "title_ja": "殺戮の狂詩曲"
   },
   {
     "title": "남이 만든 그릇에 내 인생을 담지 마라",
