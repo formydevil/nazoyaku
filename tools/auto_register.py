@@ -155,6 +155,7 @@ def from_yes24(it):
         'cover_url': re.sub(r'/L$', '/XL', it.get('cover', '') or ''),
         'status': it.get('itemStatus', ''),
         'category': it.get('goodsSortNm', ''),
+        'title_ja': clean_title_ja(it.get('originalTitle')),
         'source': '예스24',
     }
 
@@ -196,6 +197,84 @@ def gather():
         if c['isbn'] and not c['isbn'].startswith('880') and c['role']:
             found.setdefault(c['isbn'], c)
     return found
+
+
+# ---------- 일본어 원서명 (title_ja) ----------
+OLD_KANJI = str.maketrans({'圖': '図', '雙': '双', '鎭': '鎮', '僞': '偽', '學': '学', '聲': '声',
+                           '證': '証', '傳': '伝', '變': '変', '戀': '恋', '會': '会', '國': '国',
+                           '體': '体', '樂': '楽', '氣': '気', '歸': '帰', '實': '実', '舊': '旧',
+                           '獨': '独', '讀': '読', '繪': '絵', '驛': '駅', '黑': '黒', '櫻': '桜',
+                           '續': '続', '螢': '蛍', '戰': '戦', '殘': '残', '鬪': '闘', '區': '区'})
+
+
+def ndl_fix(pattern):
+    """예스24 원제에서 깨진 글자(?)를 국립국회도서관(NDL) 검색으로 복원. 실패하면 ''"""
+    parts = [x for x in re.split(r'[?\ufffd]+', pattern) if x.strip()]
+    if not parts:
+        return ''
+    key = max(parts, key=len).strip()
+    rx = re.compile('^' + ''.join('.' if ch in '?\ufffd' else re.escape(ch) for ch in pattern) + '$')
+    try:
+        q = urllib.parse.urlencode({'title': key, 'cnt': 50, 'mediatype': 'books'})
+        req = urllib.request.Request('https://ndlsearch.ndl.go.jp/api/opensearch?' + q, headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            xml = r.read().decode('utf-8', 'replace')
+        for t in re.findall(r'<title>(.*?)</title>', xml):
+            t = re.sub(r'\s+', ' ', t).strip()
+            if rx.match(t):
+                return t
+    except Exception as e:  # noqa: BLE001
+        print('NDL 조회 실패:', pattern, e)
+    return ''
+
+
+def clean_title_ja(raw):
+    """예스24 originalTitle -> 홈페이지용 일본어 원서명. 믿을 수 없으면 ''"""
+    t = str(raw or '').replace('\u3000', ' ').strip()
+    t = re.sub(r'\s+', ' ', t)
+    if not t or not re.search(r'[\u3040-\u30ff\u4e00-\u9fffＡ-Ｚａ-ｚA-Za-z]', t):
+        return ''
+    t = t.translate(OLD_KANJI)
+    if re.search(r'[?\ufffd]', t):
+        t = ndl_fix(t)
+    return t
+
+
+def yes24_original_title(url):
+    """예스24 상품 상세에서 원제를 다시 조회 (예약판매 때는 비어 있다가 나중에 채워지는 경우 대비)"""
+    m = re.search(r'yes24\.com/product/goods/(\d+)', url or '')
+    if not m or os.environ.get('YES24_FIXTURE'):
+        return ''
+    q = urllib.parse.urlencode({'searchType': 'ItemId', 'query': m.group(1), 'detail': 'Y'})
+    try:
+        req = urllib.request.Request('https://apis.yes24.com/v1/goods/itemDetail?' + q,
+                                     headers={**UA, 'X-Api-Key': api_key()})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.loads(r.read().decode('utf-8'))
+        it = d.get('data', {})
+        it = it.get('data') or it.get('item') or it
+        if isinstance(it, dict) and it.get('items'):
+            it = it['items'][0]
+        return clean_title_ja(it.get('originalTitle') if isinstance(it, dict) else '')
+    except Exception as e:  # noqa: BLE001
+        print('예스24 상세 조회 실패:', url, e)
+        return ''
+
+
+def fill_missing_title_ja(books, days=120):
+    """자동 등록된 책 중 원서명이 없는 책을 출간 후 days일까지 매일 다시 확인해 채움."""
+    filled = []
+    for b in books:
+        if b.get('title_ja') or '자동 등록' not in str(b.get('source', '')):
+            continue
+        d = parse_date(b.get('pub_date'))
+        if d and (TODAY - d).days > days:
+            continue
+        t = yes24_original_title(b.get('url'))
+        if t:
+            b['title_ja'] = t
+            filled.append(f"{b['title']} → {t}")
+    return filled
 
 
 # ---------- 표지 / 항목 생성 ----------
@@ -245,6 +324,8 @@ def make_entry(c, books, auto_level):
         'link_status': '개별 상품/도서 페이지 주소 등록 (자동)',
         'pub_date': c['pub_date'],
     }
+    if c.get('title_ja'):
+        entry['title_ja'] = c['title_ja']
     if d:
         entry['publication_month'] = d.month
     if upcoming:
@@ -316,7 +397,8 @@ def cmd_scan():
             candidates.append(c)
 
     promoted = promote_released(books)
-    if added or promoted:
+    titled = fill_missing_title_ja(books)
+    if added or promoted or titled:
         save_books(raw, m, books)
     write_set(KNOWN, known, KNOWN_HEADER)
 
@@ -325,6 +407,8 @@ def cmd_scan():
                        + (' [출간 예정]' if e.get('publication_status') else ''))
     for t in promoted:
         summary.append(f'- 출간 예정 → 출간: {t}')
+    for t in titled:
+        summary.append(f'- 일본어 원서명 추가: {t}')
     for c in candidates:
         summary.append(f"- 확인 필요(PR): {c['official_title']} — {'; '.join(c['reasons'])}")
     CANDIDATES.write_text(json.dumps(candidates, ensure_ascii=False, indent=2), encoding='utf-8')

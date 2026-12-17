@@ -104,7 +104,7 @@
   }
   function title(b){
     if(!b) return '';
-    return (lang==='ja' && TITLE_JA[String(b.id)]) || b.title;
+    return (lang==='ja' && (b.title_ja || TITLE_JA[String(b.id)])) || b.title;
   }
   function publisher(name){
     if(lang!=='ja'||!name) return name;
